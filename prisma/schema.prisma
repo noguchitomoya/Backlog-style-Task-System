@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Assignee {
+  id          Int     @id @default(autoincrement())
+  displayName String
+  isActive    Boolean @default(true)
+
+  tasks Task[]
+
+  @@map("assignees")
+}
+
+model Task {
+  id        Int      @id @default(autoincrement())
+  title     String
+  detail    String?
+  dueDate   DateTime
+  status    String   @default("NOT_STARTED")
+  createdAt DateTime @default(now())
+  createdBy String
+  updatedAt DateTime @updatedAt
+
+  assigneeId Int
+  assignee   Assignee @relation(fields: [assigneeId], references: [id])
+
+  statusHistory TaskStatusHistory[]
+
+  @@map("tasks")
+}
+
+model TaskStatusHistory {
+  id        Int      @id @default(autoincrement())
+  status    String
+  changedAt DateTime @default(now())
+  changedBy String
+  note      String?
+
+  taskId Int
+  task   Task @relation(fields: [taskId], references: [id])
+
+  @@map("task_status_history")
+}
